@@ -13,7 +13,7 @@ export default async function ProductsAdmin({ searchParams }: { searchParams: Pr
   const [categories, products] = await Promise.all([
     db.category.findMany({ orderBy: { sortOrder: "asc" } }),
     db.product.findMany({
-      where: { deletedAt: null, ...(cat ? { categoryId: cat } : {}), ...(q ? { name: { contains: q } } : {}) },
+      where: { deletedAt: null, ...(cat ? { categoryId: cat } : {}), ...(q ? { name: { contains: q, mode: "insensitive" } } : {}) },
       include: { category: true },
       orderBy: [{ category: { sortOrder: "asc" } }, { name: "asc" }],
     }),

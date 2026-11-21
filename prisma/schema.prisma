@@ -1,12 +1,12 @@
 // Esquema del Sistema Web Restaurante.
-// Local: MariaDB/MySQL (XAMPP). Para PostgreSQL en el hosting basta cambiar `provider`.
+// Base de datos: PostgreSQL en Neon (local y producción usan DATABASE_URL).
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

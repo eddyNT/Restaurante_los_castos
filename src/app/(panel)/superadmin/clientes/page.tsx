@@ -12,7 +12,7 @@ export default async function CustomersAdmin({ searchParams }: { searchParams: P
     where: {
       role: { code: "CUSTOMER" },
       deletedAt: null,
-      ...(q ? { OR: [{ fullName: { contains: q } }, { email: { contains: q } }, { phone: { contains: q } }] } : {}),
+      ...(q ? { OR: [{ fullName: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }, { phone: { contains: q, mode: "insensitive" } }] } : {}),
     },
     orderBy: { createdAt: "desc" },
     take: 200,

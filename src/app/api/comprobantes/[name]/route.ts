@@ -1,9 +1,7 @@
-import { readFile } from "fs/promises";
-import path from "path";
 import { db } from "@/lib/db";
 import { getActiveSession } from "@/lib/auth";
 import { canViewOrder } from "@/lib/orders";
-import { PROOF_DIR } from "@/lib/upload";
+import { readImage } from "@/lib/upload";
 
 const MIME: Record<string, string> = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
 
@@ -19,8 +17,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ name: s
     return new Response("No encontrado", { status: 404 });
   }
   try {
-    const data = await readFile(path.join(PROOF_DIR, name));
-    return new Response(data, {
+    const data = await readImage(name, "proof");
+    if (!data) return new Response("No encontrado", { status: 404 });
+    return new Response(new Uint8Array(data), {
       headers: {
         "Content-Type": MIME[name.split(".").pop()!],
         "Cache-Control": "private, no-store",
