@@ -16,7 +16,7 @@ const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png",
 const MAX_BYTES = 3 * 1024 * 1024;
 
 type Kind = "public" | "proof";
-const useBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+const blobEnabled = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 const blobPath = (kind: Kind, name: string) => `${kind === "proof" ? "comprobantes" : "imagenes"}/${name}`;
 
 export async function saveImage(file: File | null, kind: Kind = "public"): Promise<string | null> {
@@ -28,7 +28,7 @@ export async function saveImage(file: File | null, kind: Kind = "public"): Promi
   const name = `${Date.now()}-${randomBytes(kind === "proof" ? 20 : 6).toString("hex")}.${ext}`;
   const data = Buffer.from(await file.arrayBuffer());
 
-  if (useBlob()) {
+  if (blobEnabled()) {
     await put(blobPath(kind, name), data, { access: "public", contentType: file.type, addRandomSuffix: false });
   } else {
     const dir = kind === "proof" ? PROOF_DIR : UPLOAD_DIR;
@@ -41,7 +41,7 @@ export async function saveImage(file: File | null, kind: Kind = "public"): Promi
 // Lee una imagen guardada (de Vercel Blob o del disco). Devuelve null si no existe.
 export async function readImage(name: string, kind: Kind = "public"): Promise<Buffer | null> {
   try {
-    if (useBlob()) {
+    if (blobEnabled()) {
       const pathname = blobPath(kind, name);
       const { blobs } = await list({ prefix: pathname, limit: 1 });
       const blob = blobs.find((b) => b.pathname === pathname);
